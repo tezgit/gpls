@@ -30,7 +30,7 @@ Final Conservative Runtime Estimate: 13.75 hours * 0.80 ≈ 11 hours
 <img src="img/gpls-parts.jpg">
 
 <video controls width="100%">
-    <source src="video/animation-test-01.mp4" type="video/mp4">
+    <source src="video/anim-test-01.mp4" type="video/mp4">
     Your browser does not support the video tag.
 </video>
 

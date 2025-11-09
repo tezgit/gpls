@@ -24,3 +24,20 @@ A good rule of thumb is to expect 80-85% of the calculated value.
 
 
 Final Conservative Runtime Estimate: 13.75 hours * 0.80 ≈ 11 hours 
+
+
+<img src="gpls-circuit-v1.jpg">
+<img src="gpls-parts.jpg">
+
+<video controls width="100%">
+    <source src="animation-test-01.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+</video>
+
+<img src="code-parameters.jpg">
+<img src="esp32-c6-board.jpg">
+<img src="esp32-c6-pinout.jpg">
+<img src="wemos-shield.jpg">
+
+
+

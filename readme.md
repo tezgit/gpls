@@ -1,6 +1,6 @@
 <body bgcolor="#000">
 
-<img src="gpls-logo.png">
+<img src="img/gpls-logo.png">
 
 [CALCULATIONS OF BATTERY CONSUMPTION WITH LED ANIMATIONS (TeZ/ESP32 system)](https://chat.deepseek.com/share/gyjm5m4ut8u62b4zqi)
 
@@ -26,18 +26,18 @@ A good rule of thumb is to expect 80-85% of the calculated value.
 Final Conservative Runtime Estimate: 13.75 hours * 0.80 ≈ 11 hours 
 
 
-<img src="gpls-circuit-v1.jpg">
-<img src="gpls-parts.jpg">
+<img src="img/gpls-circuit-v1.jpg">
+<img src="img/gpls-parts.jpg">
 
 <video controls width="100%">
-    <source src="animation-test-01.mp4" type="video/mp4">
+    <source src="video/animation-test-01.mp4" type="video/mp4">
     Your browser does not support the video tag.
 </video>
 
-<img src="code-parameters.jpg">
-<img src="esp32-c6-board.jpg">
-<img src="esp32-c6-pinout.jpg">
-<img src="wemos-shield.jpg">
+<img src="img/code-parameters.jpg">
+<img src="img/esp32-c6-board.jpg">
+<img src="img/esp32-c6-pinout.jpg">
+<img src="img/wemos-shield.jpg">
 
 
 

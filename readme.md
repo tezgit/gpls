@@ -28,6 +28,7 @@ Final Conservative Runtime Estimate: 13.75 hours * 0.80 ≈ 11 hours
 
 <img src="img/gpls-circuit-v1.jpg">
 <img src="img/gpls-parts.jpg">
+<img src="img/battery.jpg">
 <hr>
 <img src="video/anim-test-01.gif">   
 <hr>

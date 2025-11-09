@@ -28,12 +28,9 @@ Final Conservative Runtime Estimate: 13.75 hours * 0.80 ≈ 11 hours
 
 <img src="img/gpls-circuit-v1.jpg">
 <img src="img/gpls-parts.jpg">
-
-<video controls width="100%">
-    <source src="video/anim-test-01.mp4" type="video/mp4">
-    Your browser does not support the video tag.
-</video>
-
+<hr>
+<img src="video/anim-test-01.gif">   
+<hr>
 <img src="img/code-parameters.jpg">
 <img src="img/esp32-c6-board.jpg">
 <img src="img/esp32-c6-pinout.jpg">

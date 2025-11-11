@@ -47,6 +47,8 @@ In order to activate the AP, the push button can be pressed while the animations
 Once connected to the AP (GPLS1 or GPLS2) type **http://gpls.local**  or  **http://192.168.4.1** in the address bar of your browser.
 <hr>
 
+<img src="img/gpls-ports.jpg">
+
 ## FIRMWARE UPDATE VIA ARDUINO
 
 The Arduino IDE must be installed and configured so that it can work with ESPRESSIF ESP32 -based chips and dev boards.
@@ -72,5 +74,6 @@ Then check the [code/arduino](code/arduino) section of this github repository an
 <img src="img/gpls-parts.jpg">
 <img src="img/boards-01.jpg">
 <img src="img/boards-02.jpg">
+<img src="img/gpls-boxed.jpg">
 <img src="img/gpls-3d-01.jpg">
 

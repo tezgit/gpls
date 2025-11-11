@@ -44,7 +44,7 @@ In order to activate the AP, the push button can be pressed while the animations
 
 <img src="img/AP-credentials.jpg">
 
-
+Once connected to the AP (GPLS1 or GPLS2) type **http://gpls.local**  or  **http://192.168.4.1** in the address bar of your browser.
 <hr>
 
 ## FIRMWARE UPDATE VIA ARDUINO

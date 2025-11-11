@@ -77,3 +77,7 @@ Then check the [code/arduino](code/arduino) section of this github repository an
 <img src="img/gpls-boxed.jpg">
 <img src="img/gpls-3d-01.jpg">
 
+Model files for the 3D printed case are in [STL folder](STL/).
+
+<img src="img/gpls-box.jpg">
+

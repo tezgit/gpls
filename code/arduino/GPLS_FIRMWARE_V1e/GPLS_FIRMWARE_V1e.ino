@@ -10,7 +10,7 @@
 #define LED_COUNT          20
 #define INTERNAL_LED_COUNT 1   // Just one internal LED
 #define BUTTON_PIN         5   // SINGLE button for both wake-up and WiFi config
-#define BRIGHTNESS         127
+#define DEFAULT_BRIGHTNESS 127 // Default brightness if not configured
 
 // Access Point credentials
 const char* AP_SSID = "GPLS1";
@@ -23,8 +23,18 @@ Preferences prefs;
 WebServer server(80);
 
 bool wifiEnabled = false;
-volatile bool buttonPressed = false;
+bool buttonPressed = false;
 unsigned long lastButtonTime = 0;
+const unsigned long BUTTON_DEBOUNCE_DELAY = 500; // Debounce time in ms
+
+// Button state for polling
+int lastButtonState = HIGH;
+int buttonState = HIGH;
+unsigned long lastDebounceTime = 0;
+const unsigned long DEBOUNCE_DELAY = 50;
+
+// Brightness variable (0-255)
+uint8_t brightness = DEFAULT_BRIGHTNESS;
 
 // Animation timing constants (in milliseconds)
 unsigned long ANIM_1_DURATION = 8000;
@@ -54,7 +64,16 @@ bool animationsCompleted = false;
 unsigned long lastSerialPrint = 0;
 const unsigned long SERIAL_PRINT_INTERVAL = 1000; // Only print every 1 second
 
-// ---------------- LED Indicator Helpers ----------------
+// ---------------- LED Control Helpers ----------------
+void setBrightness(uint8_t newBrightness) {
+    brightness = newBrightness;
+    strip.setBrightness(brightness);
+    internalLed.setBrightness(brightness);
+    // Re-apply current colors to update brightness
+    strip.show();
+    internalLed.show();
+}
+
 void showInternalLED(uint8_t r, uint8_t g, uint8_t b) {
   internalLed.clear();
   internalLed.setPixelColor(0, internalLed.Color(r, g, b));
@@ -65,6 +84,42 @@ void showIndicator(uint8_t r, uint8_t g, uint8_t b) {
   strip.clear();
   if (LED_COUNT > 0) strip.setPixelColor(0, strip.Color(r, g, b));
   strip.show();
+}
+
+// ---------------- Button Handling (Polling) ----------------
+void checkButton() {
+  // Read the button state
+  int reading = digitalRead(BUTTON_PIN);
+  
+  // Check if button state changed (due to noise or pressing)
+  if (reading != lastButtonState) {
+    // Reset the debouncing timer
+    lastDebounceTime = millis();
+  }
+  
+  if ((millis() - lastDebounceTime) > DEBOUNCE_DELAY) {
+    // Whatever the reading is at, it's been there for longer than the debounce delay
+    
+    // If the button state has changed:
+    if (reading != buttonState) {
+      buttonState = reading;
+      
+      // Only trigger on button press (LOW) not release
+      if (buttonState == LOW) {
+        // Check if enough time has passed since last valid press
+        if (millis() - lastButtonTime > BUTTON_DEBOUNCE_DELAY) {
+          buttonPressed = true;
+          lastButtonTime = millis();
+          Serial.println("[Button] Press detected!");
+        } else {
+          Serial.println("[Button] Press ignored - too soon");
+        }
+      }
+    }
+  }
+  
+  // Save the reading for next time
+  lastButtonState = reading;
 }
 
 // ---------------- Animation Functions ----------------
@@ -374,6 +429,7 @@ void startWiFiAP() {
                     "<div class='param'>Black Phase Duration (ms): <input type='number' name='black' value='" + String(BLACK_DURATION) + "' min='100' max='10000'></div>"
                     "<div class='param'>Sleep Duration (seconds): <input type='number' name='sleep' value='" + String(DEEP_SLEEP_DURATION / 1000000) + "' min='5' max='3600'></div>"
                     "<div class='param'>Strobe Frequency (Hz): <input type='number' name='strobe' value='" + String(STROBE_FREQUENCY) + "' min='1' max='20'></div>"
+                    "<div class='param'>Brightness (0-255): <input type='number' name='brightness' value='" + String(brightness) + "' min='0' max='255'></div>"
                     
                     "<br><input type='submit' value='Save & Restart'>"
                     "</form>"
@@ -391,6 +447,10 @@ void startWiFiAP() {
       if (server.hasArg("black")) BLACK_DURATION = server.arg("black").toInt();
       if (server.hasArg("sleep")) DEEP_SLEEP_DURATION = server.arg("sleep").toInt() * 1000000; // Convert to microseconds
       if (server.hasArg("strobe")) STROBE_FREQUENCY = server.arg("strobe").toInt();
+      if (server.hasArg("brightness")) {
+        uint8_t newBrightness = server.arg("brightness").toInt();
+        setBrightness(newBrightness);
+      }
       
       prefs.begin("anim", false);
       prefs.putULong("anim1", ANIM_1_DURATION);
@@ -400,11 +460,12 @@ void startWiFiAP() {
       prefs.putULong("black", BLACK_DURATION);
       prefs.putULong("sleep", DEEP_SLEEP_DURATION);
       prefs.putULong("strobe", STROBE_FREQUENCY);
+      prefs.putUChar("brightness", brightness); // Save brightness as unsigned char (0-255)
       prefs.end();
       
-      Serial.printf("[Web] Values saved: A1=%lums, A2=%lums, A3=%lums, A4=%lums, Black=%lums, Sleep=%lu seconds, Strobe=%luHz\n", 
+      Serial.printf("[Web] Values saved: A1=%lums, A2=%lums, A3=%lums, A4=%lums, Black=%lums, Sleep=%lu seconds, Strobe=%luHz, Brightness=%u\n", 
                     ANIM_1_DURATION, ANIM_2_DURATION, ANIM_3_DURATION, ANIM_4_DURATION, 
-                    BLACK_DURATION, DEEP_SLEEP_DURATION / 1000000, STROBE_FREQUENCY);
+                    BLACK_DURATION, DEEP_SLEEP_DURATION / 1000000, STROBE_FREQUENCY, brightness);
       
       String page = "<html><head><meta http-equiv='refresh' content='3;url=/'></head>"
                     "<body style='font-family:sans-serif;background:#000;color:#0f0;'>"
@@ -477,26 +538,9 @@ void setup() {
   }
 
   strip.begin();
-  strip.setBrightness(BRIGHTNESS);
-  strip.show();
-  
   internalLed.begin();
-  internalLed.setBrightness(BRIGHTNESS);
-  internalLed.show();
   
-  // showIndicator(0, 255, 0); // Green: boot complete on main strip
-  showInternalLED(0, 255, 0); // Green: boot complete on internal LED
-
-  // Set up the single button
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-  
-  attachInterrupt(digitalPinToInterrupt(BUTTON_PIN), []() { 
-    if (digitalRead(BUTTON_PIN) == LOW) {
-      buttonPressed = true; 
-    }
-  }, FALLING);
-
-  // Load saved preferences
+  // Load saved preferences including brightness
   prefs.begin("anim", false);
   ANIM_1_DURATION = prefs.getULong("anim1", 8000);
   ANIM_2_DURATION = prefs.getULong("anim2", 4000);
@@ -505,12 +549,25 @@ void setup() {
   BLACK_DURATION = prefs.getULong("black", 1000);
   DEEP_SLEEP_DURATION = prefs.getULong("sleep", 10000000); // 10 seconds in microseconds for testing
   STROBE_FREQUENCY = prefs.getULong("strobe", 4);
+  brightness = prefs.getUChar("brightness", DEFAULT_BRIGHTNESS); // Load saved brightness
   prefs.end();
+
+  // Apply the loaded brightness
+  setBrightness(brightness);
+  
+  strip.show();
+  internalLed.show();
+  
+  // showIndicator(0, 255, 0); // Green: boot complete on main strip
+  showInternalLED(0, 255, 0); // Green: boot complete on internal LED
+
+  // Set up the single button - SIMPLE POLLING, NO INTERRUPTS
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
 
   Serial.printf("[System] Animation durations: A1=%lums, A2=%lums, A3=%lums, A4=%lums\n", 
                 ANIM_1_DURATION, ANIM_2_DURATION, ANIM_3_DURATION, ANIM_4_DURATION);
-  Serial.printf("[System] Other parameters: Black=%lums, Sleep=%lu seconds, Strobe=%luHz\n", 
-                BLACK_DURATION, DEEP_SLEEP_DURATION / 1000000, STROBE_FREQUENCY);
+  Serial.printf("[System] Other parameters: Black=%lums, Sleep=%lu seconds, Strobe=%luHz, Brightness=%u\n", 
+                BLACK_DURATION, DEEP_SLEEP_DURATION / 1000000, STROBE_FREQUENCY, brightness);
   
   // Initialize animation state regardless of wakeup reason
   currentAnimation = 0;
@@ -526,15 +583,19 @@ void setup() {
 
 // ---------------- loop() ----------------
 void loop() {
-  // Handle button presses safely with debouncing
-  if (buttonPressed && (millis() - lastButtonTime > 800)) {
+  // Check button state on every loop (polling)
+  checkButton();
+  
+  // Handle button presses
+  if (buttonPressed) {
     buttonPressed = false;
-    lastButtonTime = millis();
     
     wifiEnabled = !wifiEnabled;
     if (wifiEnabled) {
+      Serial.println("[Button] Starting WiFi AP mode");
       startWiFiAP();
     } else {
+      Serial.println("[Button] Stopping WiFi AP mode");
       stopWiFi();
     }
   }

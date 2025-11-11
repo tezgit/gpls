@@ -25,7 +25,7 @@ Final Conservative Runtime Estimate: 13.75 hours * 0.80 ≈ 11 hours
 
 <img src="img/gpls-breadboard.jpg">
 Setting the ESP32-C6 to Deep Sleep mode via its internal RTC is a perfect solution for this application. <br>
-TeZ tests with his circuit and a 1100maH battery confirmed a steady 7 hours at pretty much full brightness and 2 more hours at a slightly reduced brightness (maybe 75%) still allowing a WiFi hotspost to be activated (not ttrivial because it requires significant additional current, especially the moment it has to start or connect to a network). It would possibly run for another 1 or two hours.
+TeZ's tests with his circuit and a 1100maH battery confirmed a steady 7 hours at pretty much full brightness and 2 more hours at a slightly reduced brightness (maybe 75%) still allowing a WiFi hotspost to be activated (not ttrivial because it requires significant additional current, especially the moment it has to start or connect to a network). It would possibly run for another 1 or two hours.
 Doubling the battery capacity to 2000 maH a likely 15+ hours is expected, running the cycle described above.
 <hr>
 <img src="video/anim-test-01.gif">   

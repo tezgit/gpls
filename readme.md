@@ -31,7 +31,6 @@ Doubling the battery capacity to 2000 maH a likely 15+ hours is expected, runnin
 <img src="video/anim-test-01.gif">   
 <hr>
 <img src="img/gpls-circuit-v1.jpg">
-<img src="img/gpls-parts.jpg">
 <hr>
 
 A set of parameters / variables can be configured to be changed via browser-based GUI when the AP (access Point) is activate by the system.
@@ -45,12 +44,6 @@ In order to activate the AP, the push button can be pressed while the animations
 
 <img src="img/AP-credentials.jpg">
 
-[<img src="img/esp32-c6-board.jpg"> ESP32-C6 Super Mini](https://www.espboards.dev/esp32/esp32-c6-super-mini/)
-
-[<img src="img/esp32-c6-pinout.jpg">](https://www.espboards.dev/esp32/esp32-c6-super-mini/)
-
-
-[<img src="img/wemos-shield.jpg">](https://docs.wemos.cc/en/latest/d1_mini_shield/battery.html)
 
 <hr>
 
@@ -67,5 +60,17 @@ Then check the [code/arduino](code/arduino) section of this github repository an
 <hr>
 
 
+[<img src="img/esp32-c6-board.jpg"> ESP32-C6 Super Mini](https://www.espboards.dev/esp32/esp32-c6-super-mini/)
 
+[<img src="img/esp32-c6-pinout.jpg">](https://www.espboards.dev/esp32/esp32-c6-super-mini/)
+
+
+[<img src="img/wemos-shield.jpg">](https://docs.wemos.cc/en/latest/d1_mini_shield/battery.html)
+
+<hr>
+
+<img src="img/gpls-parts.jpg">
+<img src="img/boards-01.jpg">
+<img src="img/boards-02.jpg">
+<img src="img/gpls-3d-01.jpg">
 

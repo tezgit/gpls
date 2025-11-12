@@ -49,6 +49,15 @@ Once connected to the AP (GPLS1 or GPLS2) type **http://gpls.local**  or  **http
 
 <img src="img/gpls-ports.jpg">
 
+## PUSH BUTTON FUNCTIONS
+
+1 - one push while animations are running: activates WiFi hotspot (GPLS1 for unit 1 / GPLS2 for unit 2) 
+
+2 - one push while in Sleep Mode:  reboots the board and restarts the animations
+
+3 - keep pushed for 5 seconds (while animations are running): goes in Deep Sleep Mode, ultra-minimal consumption of energy, like it's switched off but can still be rebooted with another push.
+
+
 ## FIRMWARE UPDATE VIA ARDUINO
 
 The Arduino IDE must be installed and configured so that it can work with ESPRESSIF ESP32 -based chips and dev boards.

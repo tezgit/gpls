@@ -1,3 +1,6 @@
+// ----- GUiDED PARTICLE LIGHTED SHIP ::: FIRMWARE V.1f ----- TeZ 12 Nov 2025 ----- //
+// -------------------------------------------------------------------------------- //
+
 #include <WiFi.h>
 #include <WebServer.h>
 #include <Preferences.h>
@@ -26,11 +29,15 @@ bool wifiEnabled = false;
 bool buttonPressed = false;
 unsigned long lastButtonTime = 0;
 const unsigned long BUTTON_DEBOUNCE_DELAY = 500; // Debounce time in ms
+const unsigned long LONG_PRESS_DURATION = 5000;  // 5 seconds for long press
 
 // Button state for polling
 int lastButtonState = HIGH;
 int buttonState = HIGH;
 unsigned long lastDebounceTime = 0;
+unsigned long buttonPressStartTime = 0;
+bool buttonActive = false;
+bool longPressHandled = false;
 const unsigned long DEBOUNCE_DELAY = 50;
 
 // Brightness variable (0-255)
@@ -86,6 +93,49 @@ void showIndicator(uint8_t r, uint8_t g, uint8_t b) {
   strip.show();
 }
 
+// ---------------- Fade Effect ----------------
+void fadeToSleep() {
+  Serial.println("[Sleep] Starting fade-out effect...");
+  
+  // Set all LEDs to blue at current brightness
+  colorWipe(BLUE, 0);
+  showInternalLED(0, 0, 255);
+  
+  // Fade out over 3 seconds (3000ms)
+  const unsigned long FADE_DURATION = 3000;
+  const int FADE_STEPS = 50; // Number of steps for smooth fade
+  const unsigned long STEP_DELAY = FADE_DURATION / FADE_STEPS;
+  
+  uint8_t startBrightness = brightness;
+  
+  for (int i = FADE_STEPS; i >= 0; i--) {
+    // Calculate current brightness level (from startBrightness to 0)
+    uint8_t currentBrightness = map(i, 0, FADE_STEPS, 0, startBrightness);
+    
+    // Apply the fading brightness
+    strip.setBrightness(currentBrightness);
+    internalLed.setBrightness(currentBrightness);
+    
+    // Keep the blue color but with decreasing brightness
+    colorWipe(BLUE, 0);
+    showInternalLED(0, 0, 255);
+    
+    delay(STEP_DELAY);
+  }
+  
+  // Ensure everything is off
+  strip.setBrightness(0);
+  internalLed.setBrightness(0);
+  colorWipe(BLACK_COLOR, 0);
+  showInternalLED(0, 0, 0);
+  
+  // Restore the original brightness setting for when we wake up
+  strip.setBrightness(brightness);
+  internalLed.setBrightness(brightness);
+  
+  Serial.println("[Sleep] Fade-out complete");
+}
+
 // ---------------- Button Handling (Polling) ----------------
 void checkButton() {
   // Read the button state
@@ -104,22 +154,82 @@ void checkButton() {
     if (reading != buttonState) {
       buttonState = reading;
       
-      // Only trigger on button press (LOW) not release
+      // Button pressed (LOW)
       if (buttonState == LOW) {
-        // Check if enough time has passed since last valid press
-        if (millis() - lastButtonTime > BUTTON_DEBOUNCE_DELAY) {
-          buttonPressed = true;
-          lastButtonTime = millis();
-          Serial.println("[Button] Press detected!");
-        } else {
-          Serial.println("[Button] Press ignored - too soon");
+        if (!buttonActive) {
+          buttonActive = true;
+          buttonPressStartTime = millis();
+          longPressHandled = false;
+          Serial.println("[Button] Press started - hold for 5 seconds to sleep");
+        }
+      } 
+      // Button released (HIGH)
+      else {
+        if (buttonActive) {
+          buttonActive = false;
+          unsigned long pressDuration = millis() - buttonPressStartTime;
+          
+          // If it was a short press (and long press wasn't triggered), handle normal function
+          if (pressDuration < LONG_PRESS_DURATION && !longPressHandled) {
+            // Check if enough time has passed since last valid press
+            if (millis() - lastButtonTime > BUTTON_DEBOUNCE_DELAY) {
+              buttonPressed = true;
+              lastButtonTime = millis();
+              Serial.println("[Button] Short press detected!");
+            } else {
+              Serial.println("[Button] Short press ignored - too soon");
+            }
+          }
         }
       }
     }
   }
   
+  // Check for long press while button is held down
+  if (buttonActive && !longPressHandled) {
+    unsigned long pressDuration = millis() - buttonPressStartTime;
+    if (pressDuration >= LONG_PRESS_DURATION) {
+      longPressHandled = true;
+      Serial.println("[Button] LONG PRESS DETECTED! Entering sleep mode...");
+      
+      // Visual feedback for long press
+      showIndicator(255, 255, 0); // Yellow on main strip
+      showInternalLED(255, 255, 0); // Yellow on internal LED
+      
+      // Brief delay to show yellow confirmation
+      delay(500);
+      
+      // Enter sleep with fade effect
+      enterManualSleep();
+    }
+  }
+  
   // Save the reading for next time
   lastButtonState = reading;
+}
+
+// ---------------- Sleep Functions ----------------
+void enterManualSleep() {
+  Serial.println("\n[Sleep] Manual sleep initiated by long press");
+  Serial.println("[Sleep] Starting fade-out sequence...");
+  Serial.println("[Sleep] Press button to wake up and restart");
+  Serial.flush();
+
+  // Perform the fade-out effect
+  fadeToSleep();
+
+  // Configure deep sleep with button wakeup ONLY (no timer)
+  esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+  
+  // Use the single button pin for deep sleep wakeup
+  esp_deep_sleep_enable_gpio_wakeup(1 << BUTTON_PIN, ESP_GPIO_WAKEUP_GPIO_LOW);
+
+  Serial.printf("[Sleep] Deep sleep configured with button (GPIO %d) wakeup\n", BUTTON_PIN);
+  Serial.println("[Sleep] Entering deep sleep now...");
+  delay(500); // Give time to see final message
+
+  // Enter deep sleep - board will reset after wakeup
+  esp_deep_sleep_start();
 }
 
 // ---------------- Animation Functions ----------------
@@ -586,7 +696,7 @@ void loop() {
   // Check button state on every loop (polling)
   checkButton();
   
-  // Handle button presses
+  // Handle short button presses (WiFi toggle)
   if (buttonPressed) {
     buttonPressed = false;
     

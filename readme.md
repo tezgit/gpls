@@ -51,11 +51,13 @@ Once connected to the AP (GPLS1 or GPLS2) type **http://gpls.local**  or  **http
 
 ## PUSH BUTTON FUNCTIONS
 
-1 - one push while animations are running: activates WiFi hotspot (GPLS1 for unit 1 / GPLS2 for unit 2) 
+1 - one push while animations are running: activates WiFi hotspot (GPLS1 for unit 1 / GPLS2 for unit 2).
+The  onboard led of the ESP32 and the 1st neopixel will turn full blue to indicate that the Access Point has been created.
 
-2 - one push while in Sleep Mode:  reboots the board and restarts the animations
+2 - one push while in Sleep Mode:  reboots the board and restarts the animations.
 
 3 - keep pushed for 5 seconds (while animations are running): goes in Deep Sleep Mode, ultra-minimal consumption of energy, like it's switched off but can still be rebooted with another push.
+The onboard led and all the neopixels of the 2 strips will first flash yellow and then turn blue and slowly fade out to black.
 
 
 ## FIRMWARE UPDATE VIA ARDUINO
